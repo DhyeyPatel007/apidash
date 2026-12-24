@@ -840,6 +840,21 @@ void main() {
       expect(result, contains(disabledSecret));
     });
 
+    test("disabled variable stays disabled when script writes its key", () {
+      final result = mergeScriptEnvironmentValues(
+        originalValues: [enabledBaseUrl, disabledSecret],
+        updatedEnvironment: {
+          "baseUrl": "https://api.example.com",
+          "secretKey": "script-injected-value",
+        },
+      );
+
+      final merged = result.firstWhere((v) => v.key == "secretKey");
+      expect(merged.enabled, isFalse);
+      expect(merged.value, "script-injected-value");
+      expect(result.firstWhere((v) => v.key == "baseUrl").enabled, isTrue);
+    });
+
     test("stringifies non-string script values", () {
       final result = mergeScriptEnvironmentValues(
         originalValues: [enabledBaseUrl],
